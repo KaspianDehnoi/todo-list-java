@@ -1,3 +1,4 @@
+
 package ir.todolist.repository;
 
 import ir.todolist.domain.Task;
@@ -11,12 +12,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * In-memory implementation of TaskRepository.
+ */
 public class InMemoryTaskRepository implements TaskRepository {
 
     private final Map<UUID, Task> tasks = new HashMap<>();
 
     @Override
     public void save(Task task) {
+        if (task == null) {
+            throw new IllegalArgumentException("Task cannot be null.");
+        }
+
         tasks.put(task.getId(), task);
     }
 
@@ -28,6 +36,10 @@ public class InMemoryTaskRepository implements TaskRepository {
     @Override
     public List<Task> findByListId(UUID listId) {
         List<Task> result = new ArrayList<>();
+
+        if (listId == null) {
+            return result;
+        }
 
         for (Task task : tasks.values()) {
             if (task.getListId().equals(listId)) {
@@ -45,13 +57,18 @@ public class InMemoryTaskRepository implements TaskRepository {
 
     @Override
     public List<Task> findOverdueTasksBefore(LocalDate date) {
+
+        if (date == null) {
+            throw new IllegalArgumentException("Date cannot be null.");
+        }
+
         return tasks.values().stream()
                 .filter(task -> !task.isCompleted())
                 .filter(task -> task.getDeadline() != null)
                 .filter(task -> task.getDeadline().isBefore(date))
                 .sorted(
-                    Comparator.comparing(Task::getDeadline)
-                        .thenComparing(Task::getId)
+                        Comparator.comparing(Task::getDeadline)
+                                .thenComparing(Task::getId)
                 )
                 .toList();
     }

@@ -1,3 +1,4 @@
+
 package ir.todolist.service;
 
 import ir.todolist.domain.TodoList;
@@ -71,6 +72,10 @@ public class TodoListService {
 
         if (user == null) {
             throw new IllegalStateException("Login required.");
+        }
+
+        if (listId == null) {
+            throw new IllegalArgumentException("Resource not found.");
         }
 
         TodoList todoList = todoListRepository.findById(listId)
