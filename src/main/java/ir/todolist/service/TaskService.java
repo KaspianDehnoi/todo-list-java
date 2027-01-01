@@ -1,3 +1,4 @@
+
 package ir.todolist.service;
 
 import ir.todolist.domain.Priority;
@@ -27,8 +28,13 @@ public class TaskService {
     }
 
     private TodoList getOwnedList(User user, UUID listId) {
+
         if (user == null) {
             throw new IllegalStateException("Login required.");
+        }
+
+        if (listId == null) {
+            throw new IllegalArgumentException("Resource not found.");
         }
 
         return todoListRepository.findById(listId)
@@ -39,8 +45,13 @@ public class TaskService {
     }
 
     private Task getOwnedTask(User user, UUID taskId) {
+
         if (user == null) {
             throw new IllegalStateException("Login required.");
+        }
+
+        if (taskId == null) {
+            throw new IllegalArgumentException("Resource not found.");
         }
 
         Task task = taskRepository.findById(taskId)
@@ -58,6 +69,7 @@ public class TaskService {
             Priority priority,
             LocalDate deadline
     ) {
+
         if (title == null) {
             throw new IllegalArgumentException("Title is required.");
         }
@@ -88,6 +100,7 @@ public class TaskService {
             Priority priority,
             LocalDate deadline
     ) {
+
         getOwnedList(user, listId);
         validateTaskData(title, priority, deadline);
 
@@ -105,7 +118,9 @@ public class TaskService {
     }
 
     public List<Task> getTasks(User user, UUID listId) {
+
         getOwnedList(user, listId);
+
         return taskRepository.findByListId(listId);
     }
 
@@ -116,6 +131,7 @@ public class TaskService {
             Priority priority,
             LocalDate deadline
     ) {
+
         Task task = getOwnedTask(user, taskId);
 
         if (task.isCompleted()) {
@@ -127,10 +143,16 @@ public class TaskService {
         validateTaskData(title, priority, deadline);
 
         task.update(title.trim(), priority, deadline);
+
         taskRepository.save(task);
     }
 
-    public void toggleTaskStatus(User user, UUID taskId, boolean completed) {
+    public void toggleTaskStatus(
+            User user,
+            UUID taskId,
+            boolean completed
+    ) {
+
         Task task = getOwnedTask(user, taskId);
 
         if (task.isCompleted() == completed) {
@@ -149,11 +171,14 @@ public class TaskService {
     }
 
     public void deleteTask(User user, UUID taskId) {
+
         getOwnedTask(user, taskId);
+
         taskRepository.deleteById(taskId);
     }
 
     public List<Task> getOverdueTasks(User user) {
+
         if (user == null) {
             throw new IllegalStateException("Login required.");
         }
@@ -164,8 +189,11 @@ public class TaskService {
                 taskRepository.findOverdueTasksBefore(LocalDate.now());
 
         for (Task task : overdueTasks) {
+
             todoListRepository.findById(task.getListId())
-                    .filter(list -> list.getOwnerId().equals(user.getId()))
+                    .filter(list ->
+                            list.getOwnerId().equals(user.getId())
+                    )
                     .ifPresent(list -> result.add(task));
         }
 

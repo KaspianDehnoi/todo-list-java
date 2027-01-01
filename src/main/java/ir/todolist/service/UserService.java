@@ -1,3 +1,4 @@
+
 package ir.todolist.service;
 
 import ir.todolist.domain.User;
@@ -51,6 +52,13 @@ public class UserService {
     }
 
     public User login(String username, String password) {
+
+        if (username == null || username.trim().isEmpty()
+                || password == null) {
+            throw new IllegalArgumentException(
+                    "Invalid username or password."
+            );
+        }
 
         Optional<User> userOptional =
                 userRepository.findByUsername(username.trim());
